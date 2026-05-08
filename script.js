@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────
-// WEDDING WEBSITE — script.js
+// WEDDING WEBSITE — script.js (redesigned)
 // ─────────────────────────────────────────
 
 // ── DOM REFERENCES ──────────────────────
@@ -7,20 +7,68 @@ const timelineItems = document.querySelectorAll('.timeline-item');
 const trackFill     = document.getElementById('trackFill');
 const storySection  = document.getElementById('story');
 const heroVideo     = document.getElementById('hero-video');
+const siteNav       = document.getElementById('site-nav');
+const navProgress   = document.querySelector('.nav-progress');
+const storyIntro    = document.querySelector('.story-intro');
+
+// ── NAV SCROLL BEHAVIOR ──────────────────
+function updateNav() {
+  const scrollY = window.scrollY;
+
+  // Frosted nav activates after hero is partially scrolled
+  if (scrollY > 60) {
+    siteNav.classList.add('scrolled');
+  } else {
+    siteNav.classList.remove('scrolled');
+  }
+
+  // Progress bar — measures page scroll %
+  const docHeight   = document.documentElement.scrollHeight - window.innerHeight;
+  const scrollPct   = docHeight > 0 ? (scrollY / docHeight) * 100 : 0;
+  if (navProgress) navProgress.style.width = scrollPct + '%';
+}
+
+// ── SMOOTH NAV LINK SCROLL ───────────────
+document.querySelectorAll('.nav-link').forEach(link => {
+  link.addEventListener('click', e => {
+    const target = link.getAttribute('href');
+    if (target && target.startsWith('#')) {
+      e.preventDefault();
+      const el = document.querySelector(target);
+      if (el) {
+        const navH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 56;
+        const top  = el.getBoundingClientRect().top + window.scrollY - navH;
+        window.scrollTo({ top, behavior: 'smooth' });
+      }
+    }
+  });
+});
 
 // ── SCROLL HANDLER ───────────────────────
 function handleScroll() {
   const viewportHeight = window.innerHeight;
 
+  updateNav();
+
+  // --- Story intro in-view (breathing entrance) ---
+  if (storyIntro) {
+    const rect = storyIntro.getBoundingClientRect();
+    if (rect.top < viewportHeight * 0.88) {
+      storyIntro.classList.add('in-view');
+    }
+  }
+
   // --- Chapter visibility ---
   timelineItems.forEach(item => {
     const rect     = item.getBoundingClientRect();
     const midpoint = rect.top + rect.height / 2;
-    const inView = midpoint > viewportHeight * -0.1 && midpoint < viewportHeight * 1.3;
+    const inView   = midpoint > viewportHeight * -0.1 && midpoint < viewportHeight * 1.3;
     item.classList.toggle('visible', inView);
   });
 
   // --- Timeline line fill ---
+  if (!storySection) return;
+
   const storyTop     = storySection.getBoundingClientRect().top + window.scrollY;
   const storyHeight  = storySection.offsetHeight;
   const scrolledPast = Math.max(0, -storySection.getBoundingClientRect().top);
@@ -40,11 +88,9 @@ function handleScroll() {
   const maxFill = lastDot ? dotToPercent(lastDot) + 3 : 100;
   const rawFill = Math.min(maxFill, (scrolledPast / (storyHeight - viewportHeight)) * 100);
 
-  // Segment 1: top to Chapter 4 dot
   const fill1 = Math.min(ch4Pct, rawFill);
   trackFill.style.height = fill1 + '%';
 
-  // Segment 2: Chapter 5 dot onward
   const fill2El = document.getElementById('trackFill2');
   if (fill2El) {
     if (rawFill > ch5Pct) {
@@ -101,18 +147,12 @@ function handleVideoError() {
     }).catch(() => {});
   }
 
-  // Try immediately on page load
   tryPlay();
-
-  // Try on first scroll
   window.addEventListener('scroll', tryPlay, { once: true, passive: true });
-
-  // Fallback: any user gesture
   ['click', 'keydown', 'touchstart', 'pointerdown'].forEach(evt => {
     document.addEventListener(evt, tryPlay);
   });
 
-  // Toggle play / pause
   toggleBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     if (isPlaying) {
@@ -132,7 +172,6 @@ function handleVideoError() {
     audio.volume = parseFloat(volumeSlider.value);
   });
 
-  // Toggle controls panel on mobile (click instead of hover)
   musicIcon.addEventListener('click', (e) => {
     e.stopPropagation();
     const isVisible = musicControls.style.display === 'flex';
@@ -150,12 +189,11 @@ function handleVideoError() {
   const editBtn    = document.getElementById('rsvp-edit-btn');
   const nameInput  = document.getElementById('rsvp-name');
   const sealingBox = document.getElementById('rsvp-sealing');
-  const partyBox   = document.getElementById('rsvp-party');   // null on index.html — handled safely below
+  const partyBox   = document.getElementById('rsvp-party');
   const messageBox = document.getElementById('rsvp-message-only');
 
   if (!trigger || !formArea || !rsvpForm) return;
 
-  // ── Toggle open / close ────────────────
   function openForm() {
     formArea.classList.add('open');
     formArea.setAttribute('aria-hidden', 'false');
@@ -182,8 +220,6 @@ function handleVideoError() {
     }
   });
 
-  // ── Success message based on checkboxes ─
-  // Uses optional chaining (?.) so partyBox being null on index.html won't throw an error
   function getSuccessMessage() {
     const hasSealing = sealingBox?.checked  || false;
     const hasParty   = partyBox?.checked    || false;
@@ -201,11 +237,9 @@ function handleVideoError() {
     return "Your RSVP has been saved. We can't wait to celebrate with you!";
   }
 
-  // ── Submit to Google Sheets ────────────
   rsvpForm.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    // Validate name
     if (!nameInput.value.trim()) {
       nameInput.focus();
       nameInput.style.borderColor = 'rgba(201,100,100,0.7)';
@@ -221,21 +255,19 @@ function handleVideoError() {
       await fetch(rsvpForm.action, {
         method: 'POST',
         body: new FormData(rsvpForm),
-      }).catch(() => {}); // silently ignore CORS errors from Google Apps Script
+      }).catch(() => {});
 
       if (successMsg) successMsg.textContent = getSuccessMessage();
       rsvpForm.style.display  = 'none';
       successEl.style.display = 'flex';
 
     } catch (err) {
-      // Only true failures (e.g. no internet) reach here
       submitBtn.textContent = 'Save my RSVP';
       submitBtn.disabled = false;
       alert('Could not submit. Please check your connection and try again.');
     }
   });
 
-  // ── Edit button — shows form again ─────
   editBtn.addEventListener('click', () => {
     rsvpForm.style.display  = '';
     successEl.style.display = 'none';
@@ -246,7 +278,6 @@ function handleVideoError() {
     }
     nameInput.focus();
   });
-
 })();
 
 // ── EVENT LISTENERS ───────────────────────
