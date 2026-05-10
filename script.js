@@ -1,12 +1,8 @@
 // ─────────────────────────────────────────
-// WEDDING WEBSITE — script.js (redesigned)
+// WEDDING WEBSITE
 // ─────────────────────────────────────────
 
 // ── MOBILE VIDEO SWAP ────────────────────
-// Must run before anything else so the video
-// src is set before the browser starts buffering.
-// media="" on <source> is ignored by Safari/iOS —
-// we detect mobile here in JS instead.
 (function swapVideoForMobile() {
   const video = document.getElementById('hero-video');
   if (!video) return;
