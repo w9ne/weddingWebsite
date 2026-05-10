@@ -1,7 +1,3 @@
-// ─────────────────────────────────────────
-// WEDDING WEBSITE — script.js (redesigned)
-// ─────────────────────────────────────────
-
 // ── MOBILE VIDEO SWAP ────────────────────
 // Must run before anything else so the video
 // src is set before the browser starts buffering.
