@@ -1,60 +1,108 @@
 // ─────────────────────────────────────────
-// WEDDING WEBSITE — script.js
+// WEDDING WEBSITE
 // ─────────────────────────────────────────
+
+// ── MOBILE VIDEO SWAP ────────────────────
+(function swapVideoForMobile() {
+  const video = document.getElementById('hero-video');
+  if (!video) return;
+  // Use screen width AND touch support to detect phones
+  const isMobile = window.innerWidth <= 768 || 'ontouchstart' in window;
+  if (isMobile) {
+    // Wipe existing sources and set the mobile src directly
+    video.innerHTML = '<source src="media/weddingShowcaseMobile.mp4" type="video/mp4" />';
+    video.load(); // tell the browser to re-read the new source
+  }
+})();
 
 // ── DOM REFERENCES ──────────────────────
 const timelineItems = document.querySelectorAll('.timeline-item');
 const trackFill     = document.getElementById('trackFill');
 const storySection  = document.getElementById('story');
 const heroVideo     = document.getElementById('hero-video');
+const siteNav       = document.getElementById('site-nav');
+const navProgress   = document.querySelector('.nav-progress');
+const storyIntro    = document.querySelector('.story-intro');
+
+// ── NAV SCROLL BEHAVIOR ──────────────────
+function updateNav() {
+  const scrollY = window.scrollY;
+
+  // Guard — nav may not exist on pages like invite.html
+  if (siteNav) {
+    if (scrollY > 60) {
+      siteNav.classList.add('scrolled');
+    } else {
+      siteNav.classList.remove('scrolled');
+    }
+  }
+
+  // Progress bar — measures page scroll %
+  const docHeight   = document.documentElement.scrollHeight - window.innerHeight;
+  const scrollPct   = docHeight > 0 ? (scrollY / docHeight) * 100 : 0;
+  if (navProgress) navProgress.style.width = scrollPct + '%';
+}
+
+// ── SMOOTH NAV LINK SCROLL ───────────────
+document.querySelectorAll('.nav-link').forEach(link => {
+  link.addEventListener('click', e => {
+    const target = link.getAttribute('href');
+    if (target && target.startsWith('#')) {
+      e.preventDefault();
+      const el = document.querySelector(target);
+      if (el) {
+        const navH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 56;
+        const top  = el.getBoundingClientRect().top + window.scrollY - navH;
+        window.scrollTo({ top, behavior: 'smooth' });
+      }
+    }
+  });
+});
 
 // ── SCROLL HANDLER ───────────────────────
 function handleScroll() {
   const viewportHeight = window.innerHeight;
 
+  updateNav();
+
+  // --- Story intro in-view (breathing entrance) ---
+  if (storyIntro) {
+    const rect = storyIntro.getBoundingClientRect();
+    if (rect.top < viewportHeight * 0.88) {
+      storyIntro.classList.add('in-view');
+    }
+  }
+
   // --- Chapter visibility ---
   timelineItems.forEach(item => {
     const rect     = item.getBoundingClientRect();
     const midpoint = rect.top + rect.height / 2;
-    const inView = midpoint > viewportHeight * -0.1 && midpoint < viewportHeight * 1.3;
+    const inView   = midpoint > viewportHeight * -0.1 && midpoint < viewportHeight * 1.3;
     item.classList.toggle('visible', inView);
   });
 
-  // --- Timeline line fill ---
+  // --- Timeline line fill — original smooth logic ---
+  if (!storySection || !trackFill) return;
+
   const storyTop     = storySection.getBoundingClientRect().top + window.scrollY;
   const storyHeight  = storySection.offsetHeight;
   const scrolledPast = Math.max(0, -storySection.getBoundingClientRect().top);
 
-  const ch4Dot  = document.querySelector('.timeline-item--center .timeline-dot');
-  const ch5Item = document.querySelector('.timeline-item--video');
-  const ch5Dot  = ch5Item ? ch5Item.querySelector('.timeline-dot') : null;
   const lastDot = document.querySelector('.timeline-item--final .timeline-dot');
 
   const dotToPercent = (dot) => {
-    const dotCenter = dot.getBoundingClientRect().top + window.scrollY + dot.offsetHeight / 2;
-    return ((dotCenter - storyTop) / storyHeight) * 100;
+    const center = dot.getBoundingClientRect().top + window.scrollY + dot.offsetHeight / 2;
+    return ((center - storyTop) / storyHeight) * 100;
   };
 
-  const ch4Pct  = ch4Dot  ? dotToPercent(ch4Dot)  : 50;
-  const ch5Pct  = ch5Dot  ? dotToPercent(ch5Dot)  : 60;
   const maxFill = lastDot ? dotToPercent(lastDot) + 3 : 100;
   const rawFill = Math.min(maxFill, (scrolledPast / (storyHeight - viewportHeight)) * 100);
 
-  // Segment 1: top to Chapter 4 dot
-  const fill1 = Math.min(ch4Pct, rawFill);
-  trackFill.style.height = fill1 + '%';
+  trackFill.style.height = Math.max(0, rawFill) + '%';
 
-  // Segment 2: Chapter 5 dot onward
+  // trackFill2 zeroed — consolidated into single line
   const fill2El = document.getElementById('trackFill2');
-  if (fill2El) {
-    if (rawFill > ch5Pct) {
-      const fill2 = Math.min(maxFill, rawFill) - ch5Pct;
-      fill2El.style.top    = ch5Pct + '%';
-      fill2El.style.height = fill2 + '%';
-    } else {
-      fill2El.style.height = '0%';
-    }
-  }
+  if (fill2El) fill2El.style.height = '0%';
 }
 
 // ── VIDEO FALLBACK ────────────────────────
@@ -74,70 +122,110 @@ function handleVideoError() {
 
   let isPlaying = false;
   let started   = false;
+  let fadeTimer = null;
 
-  audio.volume = parseFloat(volumeSlider.value);
+  audio.volume = 0; // start at 0, fade in after play starts
 
+  // ── Fade in smoothly ──────────────────
   function fadeIn(targetVolume, duration) {
+    if (fadeTimer) clearInterval(fadeTimer);
     audio.volume = 0;
-    const steps    = 40;
+    const steps    = 50;
     const stepTime = duration / steps;
     const stepSize = targetVolume / steps;
     let current    = 0;
-    const interval = setInterval(() => {
+    fadeTimer = setInterval(() => {
       current++;
-      audio.volume = Math.min(targetVolume, current * stepSize);
-      if (current >= steps) clearInterval(interval);
+      audio.volume = Math.min(targetVolume, parseFloat((current * stepSize).toFixed(4)));
+      if (current >= steps) clearInterval(fadeTimer);
     }, stepTime);
   }
 
-  function tryPlay() {
-    if (started) return;
-    audio.play().then(() => {
+  // ── Core play function ─────────────────
+  function startAudio() {
+    if (started) return Promise.resolve();
+    audio.preload = 'auto';
+    return audio.play().then(() => {
       started   = true;
       isPlaying = true;
-      toggleBtn.textContent   = '⏸ Pause';
-      musicIcon.style.opacity = '1';
-      fadeIn(parseFloat(volumeSlider.value), 2000);
-    }).catch(() => {});
+      if (toggleBtn) toggleBtn.textContent   = '⏸ Pause';
+      if (musicIcon) musicIcon.style.opacity = '1';
+      fadeIn(parseFloat(volumeSlider.value), 2200);
+    }).catch(() => {
+      // Autoplay blocked — gesture listeners will retry
+    });
   }
 
-  // Try immediately on page load
-  tryPlay();
+  // ── Gesture unlock — multi-event, Android-safe ──────────────────
+  // Android Chrome requires touchstart/pointerdown specifically.
+  // We listen to all of these and clean up once music starts.
+  const UNLOCK_EVENTS = ['touchstart', 'pointerdown', 'click', 'scroll', 'keydown'];
 
-  // Try on first scroll
-  window.addEventListener('scroll', tryPlay, { once: true, passive: true });
+  function onFirstGesture() {
+    startAudio().then(() => {
+      UNLOCK_EVENTS.forEach(evt =>
+        window.removeEventListener(evt, onFirstGesture)
+      );
+    }).catch(() => {
+      // Still blocked — keep listeners alive for next gesture
+    });
+  }
 
-  // Fallback: any user gesture
-  ['click', 'keydown', 'touchstart', 'pointerdown'].forEach(evt => {
-    document.addEventListener(evt, tryPlay);
-  });
+  UNLOCK_EVENTS.forEach(evt =>
+    window.addEventListener(evt, onFirstGesture, { passive: true })
+  );
 
-  // Toggle play / pause
-  toggleBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (isPlaying) {
-      audio.pause();
-      isPlaying = false;
-      toggleBtn.textContent   = '▶ Play';
-      musicIcon.style.opacity = '0.45';
-    } else {
-      audio.play();
-      isPlaying = true;
-      toggleBtn.textContent   = '⏸ Pause';
-      musicIcon.style.opacity = '1';
+  // ── Attempt immediate autoplay ─────────
+  // Works on desktop and some mobile browsers without a gesture
+  startAudio();
+
+  // ── Visibility change — resume if tab regains focus ──
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && started && !isPlaying) {
+      audio.play().then(() => { isPlaying = true; }).catch(() => {});
     }
   });
 
-  volumeSlider.addEventListener('input', () => {
-    audio.volume = parseFloat(volumeSlider.value);
-  });
+  // ── Toggle play / pause ────────────────
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!started) {
+        // First interaction — start and mark started
+        startAudio();
+        return;
+      }
+      if (isPlaying) {
+        audio.pause();
+        isPlaying = false;
+        toggleBtn.textContent   = '▶ Play';
+        musicIcon.style.opacity = '0.45';
+      } else {
+        audio.play().then(() => {
+          isPlaying = true;
+          toggleBtn.textContent   = '⏸ Pause';
+          musicIcon.style.opacity = '1';
+        }).catch(() => {});
+      }
+    });
+  }
 
-  // Toggle controls panel on mobile (click instead of hover)
-  musicIcon.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const isVisible = musicControls.style.display === 'flex';
-    musicControls.style.display = isVisible ? 'none' : 'flex';
-  });
+  // ── Volume slider ──────────────────────
+  if (volumeSlider) {
+    volumeSlider.addEventListener('input', () => {
+      if (fadeTimer) clearInterval(fadeTimer); // stop any active fade
+      audio.volume = parseFloat(volumeSlider.value);
+    });
+  }
+
+  // ── Music icon tap — toggle controls panel ──
+  if (musicIcon) {
+    musicIcon.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isVisible = musicControls.style.display === 'flex';
+      musicControls.style.display = isVisible ? 'none' : 'flex';
+    });
+  }
 })();
 
 // ── RSVP ─────────────────────────────────
@@ -150,12 +238,11 @@ function handleVideoError() {
   const editBtn    = document.getElementById('rsvp-edit-btn');
   const nameInput  = document.getElementById('rsvp-name');
   const sealingBox = document.getElementById('rsvp-sealing');
-  const partyBox   = document.getElementById('rsvp-party');   // null on index.html — handled safely below
+  const partyBox   = document.getElementById('rsvp-party');
   const messageBox = document.getElementById('rsvp-message-only');
 
   if (!trigger || !formArea || !rsvpForm) return;
 
-  // ── Toggle open / close ────────────────
   function openForm() {
     formArea.classList.add('open');
     formArea.setAttribute('aria-hidden', 'false');
@@ -182,8 +269,6 @@ function handleVideoError() {
     }
   });
 
-  // ── Success message based on checkboxes ─
-  // Uses optional chaining (?.) so partyBox being null on index.html won't throw an error
   function getSuccessMessage() {
     const hasSealing = sealingBox?.checked  || false;
     const hasParty   = partyBox?.checked    || false;
@@ -201,11 +286,9 @@ function handleVideoError() {
     return "Your RSVP has been saved. We can't wait to celebrate with you!";
   }
 
-  // ── Submit to Google Sheets ────────────
   rsvpForm.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    // Validate name
     if (!nameInput.value.trim()) {
       nameInput.focus();
       nameInput.style.borderColor = 'rgba(201,100,100,0.7)';
@@ -221,21 +304,19 @@ function handleVideoError() {
       await fetch(rsvpForm.action, {
         method: 'POST',
         body: new FormData(rsvpForm),
-      }).catch(() => {}); // silently ignore CORS errors from Google Apps Script
+      }).catch(() => {});
 
       if (successMsg) successMsg.textContent = getSuccessMessage();
       rsvpForm.style.display  = 'none';
       successEl.style.display = 'flex';
 
     } catch (err) {
-      // Only true failures (e.g. no internet) reach here
       submitBtn.textContent = 'Save my RSVP';
       submitBtn.disabled = false;
       alert('Could not submit. Please check your connection and try again.');
     }
   });
 
-  // ── Edit button — shows form again ─────
   editBtn.addEventListener('click', () => {
     rsvpForm.style.display  = '';
     successEl.style.display = 'none';
@@ -246,7 +327,6 @@ function handleVideoError() {
     }
     nameInput.focus();
   });
-
 })();
 
 // ── EVENT LISTENERS ───────────────────────
