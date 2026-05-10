@@ -1,3 +1,7 @@
+// ─────────────────────────────────────────
+// WEDDING WEBSITE — script.js (redesigned)
+// ─────────────────────────────────────────
+
 // ── MOBILE VIDEO SWAP ────────────────────
 // Must run before anything else so the video
 // src is set before the browser starts buffering.
@@ -81,29 +85,26 @@ function handleScroll() {
     item.classList.toggle('visible', inView);
   });
 
-  // --- Timeline line fill — single continuous segment ---
+  // --- Timeline line fill — original smooth logic ---
   if (!storySection || !trackFill) return;
 
-  const storyRect    = storySection.getBoundingClientRect();
-  const storyTop     = storyRect.top + window.scrollY;
+  const storyTop     = storySection.getBoundingClientRect().top + window.scrollY;
   const storyHeight  = storySection.offsetHeight;
-  const scrolledPast = Math.max(0, -storyRect.top);
+  const scrolledPast = Math.max(0, -storySection.getBoundingClientRect().top);
 
-  // Find where the last dot sits as a % of the section height
   const lastDot = document.querySelector('.timeline-item--final .timeline-dot');
-  const maxFill = lastDot
-    ? (((lastDot.getBoundingClientRect().top + window.scrollY + lastDot.offsetHeight / 2) - storyTop) / storyHeight) * 100 + 2
-    : 95;
 
-  // How far the user has scrolled through the story section (0-100%)
-  const scrollable = storyHeight - window.innerHeight;
-  const rawFill    = scrollable > 0
-    ? Math.min(maxFill, (scrolledPast / scrollable) * maxFill)
-    : 0;
+  const dotToPercent = (dot) => {
+    const center = dot.getBoundingClientRect().top + window.scrollY + dot.offsetHeight / 2;
+    return ((center - storyTop) / storyHeight) * 100;
+  };
 
-  trackFill.style.height = rawFill + '%';
+  const maxFill = lastDot ? dotToPercent(lastDot) + 3 : 100;
+  const rawFill = Math.min(maxFill, (scrolledPast / (storyHeight - viewportHeight)) * 100);
 
-  // trackFill2 is unused — keep at 0 to avoid visual artefacts
+  trackFill.style.height = Math.max(0, rawFill) + '%';
+
+  // trackFill2 zeroed — consolidated into single line
   const fill2El = document.getElementById('trackFill2');
   if (fill2El) fill2El.style.height = '0%';
 }
