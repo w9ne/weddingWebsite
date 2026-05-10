@@ -11,17 +11,32 @@
 </head>
 <body>
 
+  <!-- ═══ NAV ═══ -->
+  <nav id="site-nav">
+    <div class="nav-left">
+      <a href="#story" class="nav-link">Stories</a>
+      <a href="#qr" class="nav-link">Registry</a>
+    </div>
+    <div class="nav-center">
+      <span class="nav-monogram">J <em>&</em> S &nbsp;·&nbsp; 08.01.26</span>
+    </div>
+    <div class="nav-right">
+      <!-- intentionally empty for balance -->
+    </div>
+    <div class="nav-progress"></div>
+  </nav>
+
   <!-- ═══ HERO ═══ -->
   <section id="hero">
     <div id="hero-fallback"></div>
     <video id="hero-video" autoplay muted loop playsinline>
-      <source src="media/weddingShowcaseMobile.mp4" type="video/mp4" media="(max-width: 640px)" />
       <source src="media/weddingStuff2.mp4" type="video/mp4" />
     </video>
+    <div class="hero-grain"></div>
     <div class="hero-content">
-      <p class="hero-eyebrow">You are cordially invited to celebrate</p>
-      <h1 class="hero-title">Jared <span>&</span> Sabrina</h1>
-      <p class="hero-date">August 1st 2026</p>
+      <p class="hero-eyebrow">We're Getting Married!</p>
+      <h1 class="hero-title">Jared <em>&</em> Sabrina</h1>
+      <p class="hero-date">08 · 01 · 26</p>
     </div>
     <div class="scroll-hint">
       <span>Our Story</span>
@@ -45,8 +60,12 @@
 
   <!-- ═══ OUR STORY ═══ -->
   <section id="story">
-    <p class="section-eyebrow">Our love story</p>
-    <h2 class="section-title">Where did we even start?</h2>
+    <div class="story-intro">
+      <p class="section-eyebrow">Our love story</p>
+      <h2 class="section-title">Where did we even start?</h2>
+      <div class="story-rule"></div>
+    </div>
+
     <div class="timeline">
       <div class="timeline-track">
         <div class="timeline-track-fill" id="trackFill"></div>
@@ -54,7 +73,7 @@
       </div>
 
       <!-- ── CHAPTER 1 ── -->
-      <div class="timeline-item">
+      <div class="timeline-item" id="chapter-1">
         <div class="timeline-content">
           <span class="timeline-year">Chapter I · October 2023</span>
           <h3 class="timeline-heading">What almost never happened</h3>
@@ -65,7 +84,7 @@
         </div>
         <div class="timeline-dot"></div>
         <div class="timeline-photo-group">
-          <img src="pics/firstmeeting.jpg" alt="" class="timeline-photo-massive" />
+          <img src="pics/firstmeeting.jpg" alt="" class="timeline-photo-massive" loading="lazy" />
         </div>
       </div>
 
@@ -73,9 +92,9 @@
       <div class="timeline-item">
         <div class="timeline-photo-group-odd">
           <div style="margin-left: -4rem; display: flex; flex-wrap: wrap; gap: 0.6rem;">
-            <img src="pics/firstMeetingDinner.jpg" alt="" class="timeline-photo-massive" style="object-position: 100% 5%;"/>
-            <img src="pics/cute.jpg" alt="" class="timeline-photo-massive" />
-            <img src="pics/koreabbq.jpg" alt="" class="timeline-photo-massive" />
+            <img src="pics/firstMeetingDinner.jpg" alt="" class="timeline-photo-massive" style="object-position: 100% 5%;" loading="lazy"/>
+            <img src="pics/cute.jpg" alt="" class="timeline-photo-massive" loading="lazy"/>
+            <img src="pics/koreabbq.jpg" alt="" class="timeline-photo-massive" loading="lazy"/>
           </div>
         </div>
         <div class="timeline-dot"></div>
@@ -102,8 +121,8 @@
         </div>
         <div class="timeline-dot"></div>
         <div class="timeline-photo-group">
-          <img src="pics/laieTemp.jpg" alt="" class="timeline-photo-massive" />
-          <img src="pics/nightDateOnline.jpg" alt="" class="timeline-photo-massive" style="object-position: 50% 80%;" />
+          <img src="pics/laieTemp.jpg" alt="" class="timeline-photo-massive" loading="lazy"/>
+          <img src="pics/nightDateOnline.jpg" alt="" class="timeline-photo-massive" style="object-position: 50% 80%;" loading="lazy"/>
         </div>
       </div>
 
@@ -117,25 +136,19 @@
             Many have called them crazy and its not wrong to assume that, yet they remained committed to the promise of meeting up every other break. 
             They broke the promise anyway because they met almost every break.
           </p>
-          <p class="timeline-text">Places visited:
-            <ul>
-              <li>Utah x3</li>
-              <li>Los Angeles x1</li>
-              <li>Malaysia x1</li>
-              <li>Alaska x1</li>
-              <li>Hawaii x1</li>
-            </ul>
+          <p class="timeline-text">
+            <span class="places-list">Utah ×3 &nbsp;·&nbsp; Los Angeles ×1 &nbsp;·&nbsp; Malaysia ×1 &nbsp;·&nbsp; Alaska ×1 &nbsp;·&nbsp; Hawaii ×1</span>
           </p>
           <div class="timeline-photo-group-center">
-            <img src="pics/LAbathroom.jpg" alt="" class="timeline-photo-center-potrait" />
-            <img src="pics/alaska2.jpg" alt="" class="timeline-photo-center-potrait" />
-            <img src="pics/lightLA.jpg" alt="" class="timeline-photo-center-potrait" />
-            <img src="pics/Hawaii.jpg" alt="" class="timeline-photo-center-potrait" />
-            <img src="pics/utahTemple.jpg" alt="" class="timeline-photo-center-potrait" />
-            <img src="pics/doublePolaroid.jpg" alt="" class="timeline-photo-center-potrait" />
-            <img src="pics/winterwonerland.jpg" alt="" class="timeline-photo-center-potrait" />
-            <img src="pics/disney.jpg" alt="" class="timeline-photo-center-potrait" />
-            <img src="pics/firstDateRecreate.jpg" alt="" class="timeline-photo-center-potrait" />
+            <img src="pics/LAbathroom.jpg" alt="" class="timeline-photo-center-potrait" loading="lazy"/>
+            <img src="pics/alaska2.jpg" alt="" class="timeline-photo-center-potrait" loading="lazy"/>
+            <img src="pics/lightLA.jpg" alt="" class="timeline-photo-center-potrait" loading="lazy"/>
+            <img src="pics/Hawaii.jpg" alt="" class="timeline-photo-center-potrait" loading="lazy"/>
+            <img src="pics/utahTemple.jpg" alt="" class="timeline-photo-center-potrait" loading="lazy"/>
+            <img src="pics/doublePolaroid.jpg" alt="" class="timeline-photo-center-potrait" loading="lazy"/>
+            <img src="pics/winterwonerland.jpg" alt="" class="timeline-photo-center-potrait" loading="lazy"/>
+            <img src="pics/disney.jpg" alt="" class="timeline-photo-center-potrait" loading="lazy"/>
+            <img src="pics/firstDateRecreate.jpg" alt="" class="timeline-photo-center-potrait" loading="lazy"/>
           </div>
         </div>
       </div>
@@ -234,7 +247,7 @@
           <button class="rsvp-edit-btn" id="rsvp-edit-btn">Edit my RSVP</button>
         </div>
 
-        <!--GOOOOOGLE Sheets -->
+        <!-- GOOGLE Sheets -->
         <form id="rsvp-fields" action="https://script.google.com/macros/s/AKfycbxC2sAvYEUNIvgpavEg4nhmBGSTK_voJ3YojEPFPY22BWeLzbaOyf-I_uW6ReY-kMpokw/exec" method="POST">
 
           <!-- Name -->
@@ -251,7 +264,7 @@
                    name="email" placeholder="Your email address" autocomplete="email" />
           </div>
 
-          <!-- Attendance checkboxes -->
+          <!-- Attendance checkboxes — invite version keeps the party option -->
           <div class="rsvp-field">
             <label class="rsvp-label">I will be attending:</label>
             <div class="rsvp-checks">
