@@ -1134,10 +1134,10 @@ footer p {
     grid-template-rows: auto auto; column-gap: 1.25rem; row-gap: 0.3rem; align-items: center;
   }
 
-  .qr-card > .qr-label { grid-column:1; grid-row:1; align-self:end; font-size:0.5rem; }
+  .qr-card > .qr-label { grid-column:1; grid-row:1; align-self:end; font-size:0.5rem; text-align: left; }
   .qr-card > .qr-placeholder, .qr-card > .rsvp-icon { grid-column:1; grid-row:2; }
-  .qr-card > .qr-name { grid-column:2; grid-row:1; align-self:end; font-size:1.05rem; text-align:left; }
-  .qr-card > .qr-desc { grid-column:2; grid-row:2; align-self:start; text-align:left; font-size:0.78rem; }
+  .qr-card > .qr-name { grid-column:2; grid-row:1; align-self:end; font-size:1.05rem; text-align:center; }
+  .qr-card > .qr-desc { grid-column:2; grid-row:2; align-self:start; text-align:center; font-size:0.78rem; }
   .rsvp-caret { grid-column:2; grid-row:2; align-self:end; justify-self:end; position:static; }
 
   .rsvp-form-inner { padding: 2.5rem 1.5rem 2rem; }
